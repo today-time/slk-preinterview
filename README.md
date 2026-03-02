@@ -182,3 +182,167 @@ Application Layer는 추상화된 인터페이스만 의존하도록 설계하�
 ---
 # Appendix: Minimal Reference Code
 설계 의도를 보여주기 위한 최소 코드 스켈레톤은 `./sample-code` 폴더에 포함했습니다.
+
+---
+# Part A. Server Execution Plan
+
+## Phase 1: Schema Preparation
+목표: 조직별 Provider 설정을 저장할 구조 마련
+
+- org_message_provider_settings 테이블 생성
+- 모든 조직 기본값 = CloudMessage
+- DB Migration Script 작성
+
+산출물:
+- Migration SQL
+- ERD 업데이트
+
+---
+
+## Phase 2: Provider Abstraction 도입
+목표: 공급자 API 차이 추상화
+
+- MessageProvider 인터페이스 정의
+- 기존 CloudMessage 구현체를 Adapter 형태로 리팩토링
+
+산출물:
+- Provider Interface
+- CloudMessageAdapter
+
+---
+
+## Phase 3: Resolver & Factory 구현
+목표: 조직 설정 기반 Provider 선택 구조 도입
+
+- OrgProviderResolver 구현
+- ProviderFactory 구현
+- UseCase에서 직접 분기 제거
+
+산출물:
+- Resolver 코드
+- Factory 코드
+
+---
+
+## Phase 4: Application Layer Refactoring
+목표: UseCase가 추상화에만 의존하도록 수정
+
+- SendMessageUseCase가 MessageProvider 인터페이스만 참조
+- 재시도 정책 Application Layer에 위치
+
+산출물:
+- 리팩토링된 UseCase
+
+---
+
+## Phase 5: Gradual Rollout Strategy
+목표: 운영 리스크 최소화
+
+- Feature Flag 도입
+- 일부 조직부터 적용
+- 모니터링 후 점진 확대
+
+산출물:
+- 배포 전략 문서
+
+---
+# Part B. UI Design
+
+## Screen Flow
+
+1. 관리자 → 조직 설정 진입
+2. 현재 Provider 표시
+3. 변경 버튼 클릭
+4. 신규 Provider 선택
+5. 필수 값 입력 (API Key 등)
+6. 테스트 발송
+7. 성공 시 저장 버튼 활성화
+8. 최종 확인 모달
+9. 설정 저장
+
+---
+
+## UI Decision Rationale
+
+### 즉시 저장 vs 테스트 후 저장
+- 대안: 즉시 저장
+- 선택: 테스트 후 저장
+- 이유: 발송 실패 리스크 최소화
+
+### Provider 변경 시 경고 UX
+- 과금 및 실패 리스크 존재
+- 모달 + 요약 경고 제공
+
+---
+
+## Edge Cases
+
+### 테스트 실패
+→ 저장 버튼 비활성화 + 상세 오류 메시지
+
+### 필수 값 누락
+→ 실시간 유효성 검증
+
+### Provider 변경 직후 장애 발생
+→ 관리자 경고 배너 표시
+
+---
+# AI Utilization Disclosure
+
+본 과제 수행 과정에서 AI 도구를 보조적으로 활용하였습니다.
+다만 설계 방향과 기술적 의사결정은 본인의 판단을 기반으로 하였습니다.
+
+---
+
+## 1. 활용 목적
+
+- 설계 대안 정리 보조
+- 문서 구조 정리
+- Mermaid 다이어그램 문법 검증
+- Git 충돌 해결 과정 지원
+
+---
+
+## 2. 사용한 프롬프트 예시
+
+### Prompt 1
+"조직별로 다른 메시지 공급자를 선택할 수 있도록 설계할 때 고려해야 할 아키텍처 패턴은 무엇인가?"
+
+의도:
+→ Strategy Pattern, Factory Pattern 등 후보 탐색
+
+결과 활용:
+→ Strategy Pattern 기반 구조 선택
+→ Resolver + Factory 구조 설계
+
+---
+
+### Prompt 2
+"멀티 테넌시 환경에서 외부 API Provider를 확장 가능하게 설계하는 방법"
+
+의도:
+→ 확장성과 변경 비용 최소화 관점 점검
+
+결과 활용:
+→ Application Layer가 추상화 인터페이스에만 의존하도록 구조 보강
+
+---
+
+### Prompt 3
+"운영 리스크를 최소화하는 설정 변경 UX 설계 방법"
+
+의도:
+→ 실수 방지 UX 전략 탐색
+
+결과 활용:
+→ 테스트 발송 후 저장
+→ 변경 경고 모달 도입
+→ 실패 시 기존 설정 유지 전략 설계
+
+---
+
+## 3. AI 활용에 대한 판단
+
+AI는 설계 대안을 빠르게 탐색하는 데 도움을 주었으나,
+최종 구조 선택과 트레이드오프 판단은 요구사항과 운영 환경을 고려하여
+직접 의사결정을 수행하였습니다.
