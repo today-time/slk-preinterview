@@ -27,6 +27,22 @@
 따라서 설계의 초점은 **확장 가능성과 변경에 강한 구조**에 두었습니다.
 
 ---
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    Client[Client/UI] --> API[Controller]
+    API --> UC[SendMessageUseCase]
+    UC --> RES[OrgProviderResolver]
+    RES --> DB[(org_message_provider_settings)]
+    RES --> FACT[ProviderFactory]
+    FACT --> P1[CloudMessageProvider]
+    FACT --> P2[ProviderB (future)]
+    FACT --> P3[ProviderC (future)]
+    UC --> LOG[(message_delivery_attempts)]
+```
+
+---
 # 2. Key Design Questions
 설계 과정에서 스스로에게 다음 질문을 던졌습니다:
 1. 공급자 분기는 어디에서 처리하는 것이 가장 유연한가?
