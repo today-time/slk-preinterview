@@ -1,0 +1,53 @@
+erDiagram
+    organizations ||--o{ org_message_provider_settings : has
+    organizations ||--o{ message_requests : owns
+    message_requests ||--o{ message_delivery_attempts : logs
+    org_message_provider_settings ||--o{ provider_credentials : uses
+
+    organizations {
+      uuid id PK
+      text name
+      timestamptz created_at
+    }
+
+    org_message_provider_settings {
+      uuid id PK
+      uuid org_id FK
+      text provider_type
+      uuid provider_credential_id
+      timestamptz created_at
+      timestamptz updated_at
+    }
+
+    provider_credentials {
+      uuid id PK
+      uuid org_id FK
+      text provider_type
+      text key_alias
+      text encrypted_secret
+      timestamptz created_at
+      timestamptz updated_at
+    }
+
+    message_requests {
+      uuid id PK
+      uuid org_id FK
+      text channel
+      text to
+      text content
+      text status
+      int retry_count
+      timestamptz created_at
+      timestamptz updated_at
+    }
+
+    message_delivery_attempts {
+      uuid id PK
+      uuid message_request_id FK
+      boolean success
+      text provider_message_id
+      text provider_error_code
+      text provider_error_message
+      jsonb provider_raw_response
+      timestamptz attempted_at
+    }

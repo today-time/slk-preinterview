@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant API as Controller
+    participant UC as SendMessageUseCase
+    participant R as OrgProviderResolver
+    participant F as ProviderFactory
+    participant P as Provider (CloudMessage)
+    participant DB as Database
+
+    C->>API: POST /messages/send (orgId, to, content, channel)
+    API->>UC: execute(command)
+
+    UC->>R: resolve(orgId)
+    R->>DB: SELECT provider setting
+    DB-->>R: provider_type + credential ref
+    R->>F: create(provider_type)
+    F-->>R: Provider instance
+    R-->>UC: Provider
+
+    UC->>DB: INSERT message_requests(status=PENDING)
+    UC->>P: sendMessage(command)
+    P-->>UC: SendMessageResult(success/fail, providerMessageId, error)
+
+    UC->>DB: INSERT message_delivery_attempts(provider_response, success)
+    UC->>DB: UPDATE message_requests(status=SUCCESS/FAILED)
+    UC-->>API: result
+    API-->>C: 200 OK / 4xx / 5xx
