@@ -31,15 +31,15 @@
 
 ```mermaid
 flowchart TD
-    Client[Client/UI] --> API[Controller]
-    API --> UC[SendMessageUseCase]
-    UC --> RES[OrgProviderResolver]
-    RES --> DB[(org_message_provider_settings)]
-    RES --> FACT[ProviderFactory]
-    FACT --> P1[CloudMessageProvider]
-    FACT --> P2[ProviderB (future)]
-    FACT --> P3[ProviderC (future)]
-    UC --> LOG[(message_delivery_attempts)]
+    Client["Client / UI"] --> API["Controller"]
+    API --> UC["SendMessageUseCase"]
+    UC --> RES["OrgProviderResolver"]
+    RES --> DB[("org_message_provider_settings")]
+    RES --> FACT["ProviderFactory"]
+    FACT --> P1["CloudMessageProvider"]
+    FACT --> P2["ProviderB - future"]
+    FACT --> P3["ProviderC - future"]
+    UC --> LOG[("message_delivery_attempts")]
 ```
 
 ---
